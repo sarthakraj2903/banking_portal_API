@@ -6,7 +6,6 @@ import java.util.concurrent.CompletableFuture;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +45,6 @@ public class UserServiceImpl implements UserService {
     private final OtpService otpService;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
-    private final UserDetailsService userDetailsService;
     private final UserMapper userMapper;
     private final UserRepository userRepository;
     private final ValidationUtil validationUtil;
@@ -176,7 +174,7 @@ public class UserServiceImpl implements UserService {
     }
 
     private String generateAndSaveToken(String accountNumber) throws InvalidTokenException {
-        val userDetails = userDetailsService.loadUserByUsername(accountNumber);
+        val userDetails = tokenService.loadUserByUsername(accountNumber);
         val token = tokenService.generateToken(userDetails);
         tokenService.saveToken(token);
         return token;
